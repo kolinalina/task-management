@@ -11,19 +11,17 @@ class ProcessFileUpload implements ShouldQueue
 {
     use Queueable;
 
-    /**
-     * Create a new job instance.
-     */
-    public function __construct()
+    public TaskAttachment $attachment;
+
+    public function __construct(TaskAttachment $attachment)
     {
-        //
+        $this->attachment = $attachment;
     }
 
-    /**
-     * Execute the job.
-     */
     public function handle(): void
     {
+        $service = new FileUploadService();
+
         $status = $service->simulateVirusScan($this->attachment->file_path);
 
         $this->attachment->update(['virus_scan_status' => $status]);
